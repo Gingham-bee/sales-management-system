@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Đơn #{{ order.OrderID }}{% endblock %}
+{% block page_title %}
+  <a href="{{ url_for('orders') }}" class="text-muted text-decoration-none">Đơn hàng</a>
+  <span class="text-muted mx-2">/</span>
+  <span class="mono">#{{ order.OrderID }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <!-- Order Info -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header">Thông tin đơn hàng</div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <tr><td class="text-muted" style="width:40%;font-size:13px">Mã đơn</td><td class="mono">#{{ order.OrderID }}</td></tr>
+          <tr><td class="text-muted" style="font-size:13px">Ngày đặt</td><td>{{ order.OrderDate }}</td></tr>
+          <tr><td class="text-muted" style="font-size:13px">Khách hàng</td><td><strong>{{ order.CustomerName }}</strong></td></tr>
+          <tr><td class="text-muted" style="font-size:13px">SĐT</td><td class="mono">{{ order.PhoneNumber }}</td></tr>
+          <tr><td class="text-muted" style="font-size:13px">Nhân viên</td><td>{{ order.EmployeeName or '—' }}</td></tr>
+          <tr>
+            <td class="text-muted" style="font-size:13px">Trạng thái</td>
+            <td><span class="badge badge-{{ order.Status|lower }}">{{ order.Status }}</span></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Update Status -->
+    <div class="card">
+      <div class="card-header">Cập nhật trạng thái</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('update_order_status', oid=order.OrderID) }}">
+          <select class="form-select mb-3" name="status">
+            {% for s in ['Pending','Processing','Shipped','Delivered','Cancelled'] %}
+            <option value="{{ s }}" {% if s == order.Status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-primary w-100">Cập nhật</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Items -->
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-list-ul me-2"></i>Sản phẩm trong đơn</span>
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addItemModal">
+          <i class="bi bi-plus-lg me-1"></i>Thêm sản phẩm
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr><th>Sản phẩm</th><th class="text-center">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for d in details %}
+            <tr>
+              <td>{{ d.ProductName }}</td>
+              <td class="text-center mono">{{ d.Quantity }}</td>
+              <td class="text-end mono">{{ "{:,.0f}".format(d.SalePrice) }}</td>
+              <td class="text-end mono">{{ "{:,.0f}".format(d.Quantity * d.SalePrice) }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('delete_order_item', oid=order.OrderID, did=d.OrderDetailID) }}"
+                   class="btn btn-sm btn-outline-secondary"
+                   onclick="return confirm('Xóa sản phẩm này khỏi đơn?')">
+                  <i class="bi bi-trash" style="color:#f85149"></i>
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">Chưa có sản phẩm</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr style="border-top:2px solid var(--border)">
+              <td colspan="3" class="text-end fw-600" style="font-weight:600">TỔNG CỘNG</td>
+              <td class="text-end mono fw-600" style="font-weight:700;color:#58a6ff">
+                {{ "{:,.0f}".format(total) }} ₫
+              </td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Item Modal -->
+<div class="modal fade" id="addItemModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header">
+      <h6 class="modal-title">Thêm sản phẩm vào đơn #{{ order.OrderID }}</h6>
+      <button class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <form method="post" action="{{ url_for('add_order_item', oid=order.OrderID) }}">
+      <div class="modal-body d-flex flex-column gap-3">
+        <div>
+          <label class="form-label">Sản phẩm *</label>
+          <select class="form-select" name="product_id" required>
+            <option value="">— Chọn sản phẩm —</option>
+            {% for p in products %}
+            <option value="{{ p.ProductID }}">{{ p.ProductName }} — {{ "{:,.0f}".format(p.Price) }}₫ (còn {{ p.StockQuantity }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Số lượng *</label>
+          <input class="form-control" name="quantity" type="number" min="1" value="1" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button class="btn btn-primary">Thêm</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Khách hàng{% endblock %}
+{% block page_title %}<i class="bi bi-people me-2"></i>Khách hàng{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 mb-4">
+  <!-- Search -->
+  <form class="d-flex gap-2 flex-grow-1 search-bar" method="get">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Tìm theo tên hoặc SĐT...">
+    <button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+    {% if q %}<a href="{{ url_for('customers') }}" class="btn btn-outline-secondary">✕</a>{% endif %}
+  </form>
+  <!-- Add button -->
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+    <i class="bi bi-plus-lg me-1"></i>Thêm khách hàng
+  </button>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th>#ID</th><th>Tên khách hàng</th><th>Địa chỉ</th><th>Điện thoại</th><th class="text-center">Thao tác</th></tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td class="mono text-muted">{{ c.CustomerID }}</td>
+          <td><strong>{{ c.CustomerName }}</strong></td>
+          <td class="text-muted" style="font-size:13px">{{ c.Address or '—' }}</td>
+          <td class="mono" style="font-size:13px">{{ c.PhoneNumber }}</td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-secondary"
+              data-bs-toggle="modal" data-bs-target="#editModal{{ c.CustomerID }}">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <a href="{{ url_for('delete_customer', cid=c.CustomerID) }}"
+               class="btn btn-sm btn-outline-secondary"
+               onclick="return confirm('Xóa khách hàng này?')">
+              <i class="bi bi-trash" style="color:#f85149"></i>
+            </a>
+          </td>
+        </tr>
+
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editModal{{ c.CustomerID }}" tabindex="-1">
+          <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header">
+              <h6 class="modal-title">Sửa khách hàng #{{ c.CustomerID }}</h6>
+              <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{{ url_for('edit_customer', cid=c.CustomerID) }}">
+              <div class="modal-body d-flex flex-column gap-3">
+                <div>
+                  <label class="form-label">Tên khách hàng</label>
+                  <input class="form-control" name="name" value="{{ c.CustomerName }}" required>
+                </div>
+                <div>
+                  <label class="form-label">Địa chỉ</label>
+                  <input class="form-control" name="address" value="{{ c.Address or '' }}">
+                </div>
+                <div>
+                  <label class="form-label">Số điện thoại</label>
+                  <input class="form-control" name="phone" value="{{ c.PhoneNumber }}" required>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-primary">Lưu thay đổi</button>
+              </div>
+            </form>
+          </div></div>
+        </div>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-5">Không tìm thấy khách hàng nào</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header">
+      <h6 class="modal-title"><i class="bi bi-person-plus me-2"></i>Thêm khách hàng mới</h6>
+      <button class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <form method="post" action="{{ url_for('add_customer') }}">
+      <div class="modal-body d-flex flex-column gap-3">
+        <div>
+          <label class="form-label">Tên khách hàng *</label>
+          <input class="form-control" name="name" placeholder="Nguyễn Văn A" required>
+        </div>
+        <div>
+          <label class="form-label">Địa chỉ</label>
+          <input class="form-control" name="address" placeholder="123 Đường ABC, Hà Nội">
+        </div>
+        <div>
+          <label class="form-label">Số điện thoại *</label>
+          <input class="form-control" name="phone" placeholder="0901234567" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Thêm</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

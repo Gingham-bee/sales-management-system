@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Đơn hàng{% endblock %}
+{% block page_title %}<i class="bi bi-receipt me-2"></i>Đơn hàng{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-4">
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+    <i class="bi bi-plus-lg me-1"></i>Tạo đơn hàng
+  </button>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th>#ID</th><th>Ngày đặt</th><th>Khách hàng</th><th>Nhân viên</th><th>Trạng thái</th><th class="text-end">Tổng tiền</th><th class="text-center">Thao tác</th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td class="mono text-muted">#{{ o.OrderID }}</td>
+          <td>{{ o.OrderDate }}</td>
+          <td><strong>{{ o.CustomerName }}</strong></td>
+          <td class="text-muted" style="font-size:13px">{{ o.EmployeeName or '—' }}</td>
+          <td><span class="badge badge-{{ o.Status|lower }}">{{ o.Status }}</span></td>
+          <td class="text-end mono">{{ "{:,.0f}".format(o.Total) }}</td>
+          <td class="text-center">
+            <a href="{{ url_for('order_detail', oid=o.OrderID) }}" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-eye"></i> Chi tiết
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-5">Chưa có đơn hàng nào</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Order Modal -->
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header">
+      <h6 class="modal-title"><i class="bi bi-receipt me-2"></i>Tạo đơn hàng mới</h6>
+      <button class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <form method="post" action="{{ url_for('add_order') }}">
+      <div class="modal-body d-flex flex-column gap-3">
+        <div>
+          <label class="form-label">Khách hàng *</label>
+          <select class="form-select" name="customer_id" required>
+            <option value="">— Chọn khách hàng —</option>
+            {% for c in customers %}
+            <option value="{{ c.CustomerID }}">{{ c.CustomerName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Nhân viên phụ trách</label>
+          <select class="form-select" name="employee_id">
+            <option value="">— Không chọn —</option>
+            {% for e in employees %}
+            <option value="{{ e.EmployeeID }}">{{ e.EmployeeName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button class="btn btn-primary">Tạo đơn</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

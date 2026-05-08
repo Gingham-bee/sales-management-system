@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}<i class="bi bi-speedometer2 me-2"></i>Dashboard{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(88,166,255,.15);color:#58a6ff">
+        <i class="bi bi-people-fill"></i>
+      </div>
+      <div class="stat-value">{{ stats.customers }}</div>
+      <div class="stat-label">Khách hàng</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(63,185,80,.15);color:#3fb950">
+        <i class="bi bi-box-seam-fill"></i>
+      </div>
+      <div class="stat-value">{{ stats.products }}</div>
+      <div class="stat-label">Sản phẩm</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(210,153,34,.15);color:#d29922">
+        <i class="bi bi-receipt-cutoff"></i>
+      </div>
+      <div class="stat-value">{{ stats.orders }}</div>
+      <div class="stat-label">Đơn hàng</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(248,81,73,.15);color:#f85149">
+        <i class="bi bi-cash-stack"></i>
+      </div>
+      <div class="stat-value" style="font-size:18px">{{ "{:,.0f}".format(stats.revenue) }}</div>
+      <div class="stat-label">Doanh thu (VND)</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Recent Orders -->
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2"></i>Đơn hàng gần đây</span>
+        <a href="{{ url_for('orders') }}" class="btn btn-sm btn-outline-secondary">Xem tất cả</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#ID</th><th>Ngày</th><th>Khách hàng</th><th>Trạng thái</th><th class="text-end">Tổng tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in recent_orders %}
+            <tr>
+              <td class="mono text-muted">#{{ o.OrderID }}</td>
+              <td>{{ o.OrderDate }}</td>
+              <td>{{ o.CustomerName }}</td>
+              <td>
+                <span class="badge badge-{{ o.Status|lower }}">{{ o.Status }}</span>
+              </td>
+              <td class="text-end mono">{{ "{:,.0f}".format(o.Total) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">Chưa có đơn hàng</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Low Stock -->
+  <div class="col-xl-4">
+    <div class="card">
+      <div class="card-header">
+        <span><i class="bi bi-exclamation-triangle me-2" style="color:#d29922"></i>Sắp hết hàng</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Sản phẩm</th><th class="text-end">Tồn kho</th></tr></thead>
+          <tbody>
+            {% for p in low_stock %}
+            <tr>
+              <td style="font-size:13px">{{ p.ProductName }}</td>
+              <td class="text-end">
+                <span class="badge {% if p.StockQuantity == 0 %}badge-cancelled{% else %}badge-pending{% endif %}">
+                  {{ p.StockQuantity }}
+                </span>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2" class="text-center text-muted py-4">Tồn kho ổn định 👍</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

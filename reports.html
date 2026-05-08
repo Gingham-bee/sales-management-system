@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo{% endblock %}
+{% block page_title %}<i class="bi bi-bar-chart-line me-2"></i>Báo cáo & Thống kê{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Revenue Chart -->
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-graph-up me-2"></i>Doanh thu 7 ngày gần nhất</div>
+  <div class="card-body">
+    <canvas id="revenueChart" height="80"></canvas>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <!-- Top Products -->
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-trophy me-2" style="color:#d29922"></i>Sản phẩm bán chạy</div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Sản phẩm</th><th class="text-center">SL bán</th><th class="text-end">Doanh thu</th></tr></thead>
+          <tbody>
+            {% for p in top_products %}
+            <tr>
+              <td style="font-size:13px">{{ p.ProductName }}</td>
+              <td class="text-center mono">{{ p.TotalSold }}</td>
+              <td class="text-end mono" style="font-size:13px">{{ "{:,.0f}".format(p.TotalRevenue) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-4">Chưa có dữ liệu</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inventory -->
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-boxes me-2"></i>Tình trạng tồn kho</div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Sản phẩm</th><th class="text-end">Giá</th><th class="text-center">Tồn kho</th><th class="text-center">Trạng thái</th></tr></thead>
+          <tbody>
+            {% for p in inventory %}
+            <tr>
+              <td style="font-size:13px">{{ p.ProductName }}</td>
+              <td class="text-end mono" style="font-size:12px">{{ "{:,.0f}".format(p.Price) }}</td>
+              <td class="text-center mono">{{ p.StockQuantity }}</td>
+              <td class="text-center">
+                {% if p.StockStatus == 'Out of Stock' %}
+                  <span class="badge badge-cancelled">Hết hàng</span>
+                {% elif p.StockStatus == 'Low Stock' %}
+                  <span class="badge badge-pending">Sắp hết</span>
+                {% else %}
+                  <span class="badge badge-delivered">Còn hàng</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full Sales Report -->
+<div class="card">
+  <div class="card-header"><i class="bi bi-table me-2"></i>Báo cáo doanh thu chi tiết</div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th>#ID</th><th>Ngày</th><th>Khách hàng</th><th>Nhân viên</th><th>Trạng thái</th><th class="text-end">Tổng tiền</th></tr>
+      </thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td class="mono text-muted">#{{ s.OrderID }}</td>
+          <td>{{ s.OrderDate }}</td>
+          <td>{{ s.CustomerName }}</td>
+          <td class="text-muted" style="font-size:13px">{{ s.SalesPerson or '—' }}</td>
+          <td><span class="badge badge-{{ s.Status|lower }}">{{ s.Status }}</span></td>
+          <td class="text-end mono">{{ "{:,.0f}".format(s.TotalAmount) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Chưa có dữ liệu</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const chartData = {{ chart_data | tojson }};
+const labels  = chartData.map(d => d.day);
+const revenues = chartData.map(d => d.revenue);
+
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Doanh thu (VND)',
+      data: revenues,
+      backgroundColor: 'rgba(88,166,255,0.25)',
+      borderColor: '#58a6ff',
+      borderWidth: 2,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#8b949e' } }
+    },
+    scales: {
+      x: { ticks: { color: '#8b949e' }, grid: { color: '#30363d' } },
+      y: { ticks: { color: '#8b949e' }, grid: { color: '#30363d' } }
+    }
+  }
+});
+</script>
+{% endblock %}

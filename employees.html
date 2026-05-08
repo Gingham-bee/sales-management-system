@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Nhân viên{% endblock %}
+{% block page_title %}<i class="bi bi-person-badge me-2"></i>Nhân viên{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-4">
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+    <i class="bi bi-plus-lg me-1"></i>Thêm nhân viên
+  </button>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th>#ID</th><th>Tên nhân viên</th><th>Chức vụ</th><th class="text-center">Thao tác</th></tr>
+      </thead>
+      <tbody>
+        {% for e in employees %}
+        <tr>
+          <td class="mono text-muted">{{ e.EmployeeID }}</td>
+          <td><strong>{{ e.EmployeeName }}</strong></td>
+          <td>
+            <span class="badge" style="background:rgba(88,166,255,.15);color:#58a6ff">{{ e.JobTitle }}</span>
+          </td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-secondary"
+              data-bs-toggle="modal" data-bs-target="#editModal{{ e.EmployeeID }}">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <a href="{{ url_for('delete_employee', eid=e.EmployeeID) }}"
+               class="btn btn-sm btn-outline-secondary"
+               onclick="return confirm('Xóa nhân viên này?')">
+              <i class="bi bi-trash" style="color:#f85149"></i>
+            </a>
+          </td>
+        </tr>
+
+        <div class="modal fade" id="editModal{{ e.EmployeeID }}" tabindex="-1">
+          <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header">
+              <h6 class="modal-title">Sửa nhân viên #{{ e.EmployeeID }}</h6>
+              <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{{ url_for('edit_employee', eid=e.EmployeeID) }}">
+              <div class="modal-body d-flex flex-column gap-3">
+                <div>
+                  <label class="form-label">Tên nhân viên</label>
+                  <input class="form-control" name="name" value="{{ e.EmployeeName }}" required>
+                </div>
+                <div>
+                  <label class="form-label">Chức vụ</label>
+                  <input class="form-control" name="job_title" value="{{ e.JobTitle }}" required>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-primary">Lưu</button>
+              </div>
+            </form>
+          </div></div>
+        </div>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted py-5">Chưa có nhân viên</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header">
+      <h6 class="modal-title">Thêm nhân viên mới</h6>
+      <button class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <form method="post" action="{{ url_for('add_employee') }}">
+      <div class="modal-body d-flex flex-column gap-3">
+        <div>
+          <label class="form-label">Tên nhân viên *</label>
+          <input class="form-control" name="name" placeholder="Nguyễn Thị A" required>
+        </div>
+        <div>
+          <label class="form-label">Chức vụ *</label>
+          <input class="form-control" name="job_title" placeholder="Sales Staff" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button class="btn btn-primary">Thêm</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}
